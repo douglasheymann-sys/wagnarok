@@ -148,7 +148,7 @@ const STAGES = [
   },
   {
     id: 'b1', kind: 'boss', dog: 'rubble', world: 'midgard', song: 'boss', segs: arena(0), ch: 'rubble', name: 'Rubble', title: 'He digs. That’s the problem.', epi: 'If your dog is bigger than your house, it is his house now.', by: 'Pop Pop, on real estate',
-    intro: [say('rubble', 'SNRRRRRK.'), say('kar', 'He’s still a good boy! He’s just a good boy on a bigger scale!'), say('mak', 'Nobody hurts the dog. It’s bath day. It’s just a… bigger bath.')],
+    intro: [say('rubble', 'SNRRRRRK.'), say('kat', 'He swallowed a piece of the SUN. Of course he’s enormous. That’s SO much vitamin D.'), say('kar', 'He’s still a good boy! He’s just a good boy on a bigger scale!'), say('mak', 'Nobody hurts the dog. It’s bath day. It’s just a… bigger bath.')],
     outro: [say('rubble', 'Hhhrk— *ptoo*', { free: 1, do: 'shard' }), say('kar', 'A piece of the SUN! It’s so slimy!'), say('kat', 'Look at him. He’s shaking.', { care: 'rubble' })],
     learn: 'If your dog digs up a mountain, you have to put the mountain back. It’s the law.',
   },
