@@ -146,7 +146,7 @@ function stepPlat(dt) {
   if (In.pick) { if (!G.sink) swapTo(In.pick); In.pick = null; }
   for (const k in G.cool) G.cool[k] -= dt; G.inv -= dt; G.shake = Math.max(0, G.shake - dt);
   heatStep(dt);
-  if (G.fury > 0 && (G.fury -= dt) <= 0) bubble('kat', 'I’m calm. I’m calm. I’m writing them a LETTER, but I’m calm.');
+  if (G.fury > 0 && (G.fury -= dt) <= 0) bubble('kat', 'Huh. That came undone. Good thing I carry a HAMMER.');
   for (const k in G.hid) if ((G.hid[k] -= dt) <= 0) delete G.hid[k]; G.reveal -= dt;
   if (G.sink) stepSink(dt); else if (!G.over) stepHero(act(), dt);
   // the other two
@@ -165,14 +165,14 @@ function stepPlat(dt) {
   const dm = L.demos.find(q => !G.fired.has('demo' + q.c) && col > q.c && col < q.c + 6); if (dm && act().ground) { G.fired.add('demo' + dm.c); talk([say(dm.who, dm.t, { demo: dm.k })]); }
   // cameras
   const a = act(), tx = clamp(G.boss?.exam ? clamp(14 * T - V.w / 2, a.x + 15 - V.w * .86, a.x + 15 - V.w * .14) : G.boss ? clamp((a.x + G.boss.x) / 2 - V.w / 2, a.x - V.w * .8, a.x - V.w * .2) : a.x + 15 - V.w * .44 + a.face * V.w * .05, 0, L.w * T - V.w); if (a.ground || G.sink) G.deep = !!G.sink || a.y + a.h > 10 * T + 14; const ty = camY(a.y + 23 - V.h * .58, G.deep);
-  { const w = readable(a); UI.verb(G.boss?.canHug?.(a) ? 'Hug' : w ? w.k === 3 ? 'Read' : 'Inspect' : hoistable(a) ? 'Hoist' : null); }
+  { const w = readable(a); UI.verb(G.boss?.canHug?.(a) ? 'Hug' : w ? 'Fix it' : hoistable(a) ? 'Hoist' : null); }
   cam.x += (tx - cam.x) * Math.min(1, dt * 5); cam.y += (ty - cam.y) * Math.min(1, dt * 5); stepParts(dt);
   // idle chatter
   if (In.l || In.r || In.j || In.a || In.b) G.idle = 0; else if ((G.idle += dt) > 16) { G.idle = -14; const q = pick(QUIPS.idle); bubble(q[0], q[1]); }
   In.jp = In.ap = In.bp = In.wp = In.cp = 0;
 }
 const STEPS = ['fiddle', 'bot', 'boot', 'sight', 'fury', 'smash', 'fire', 'hug']; // how far into a round you've got
-const MEM = { fiddle: ['kar', 'Remember bath day? He got so quiet when Makhild played.'], bot: ['kat', 'Bath day. What did he drop everything to chase? It went BEEP.'], boot: ['mak', 'This morning he yawned at Boltr… right up until somebody sent Boltr FLYING.'], sight: ['mak', 'Kára found it last time. She just LOOKED.'], smash: ['kar', 'Just like the mud on his collar, Katla! One bonk!'], fury: ['mak', 'Katla’s strongest right after something BOTHERS her. Is anything crooked?'], fire: ['kar', 'This morning it was a popsicle. Something warm got it out!'], cool: ['kat', 'MAKHILD. The FRIDGE. Like last TIME.'], hug: ['kar', 'I know what he wants. It’s what he always wants.'] };
+const MEM = { fiddle: ['kar', 'Remember bath day? He got so quiet when Makhild played.'], bot: ['kat', 'Bath day. What did he drop everything to chase? It went BEEP.'], boot: ['mak', 'This morning he yawned at Boltr… right up until somebody sent Boltr FLYING.'], sight: ['mak', 'Kára found it last time. She just LOOKED.'], smash: ['kar', 'Just like the mud on his collar, Katla! One bonk!'], fury: ['mak', 'Katla’s strongest right after she FIXES something. Is anything crooked?'], fire: ['kar', 'This morning it was a popsicle. Something warm got it out!'], cool: ['kat', 'MAKHILD. The FRIDGE. Like last TIME.'], hug: ['kar', 'I know what he wants. It’s what he always wants.'] };
 const WHO = { sum: ['kat', 'tA'], climb: ['kat', 'tJ'], fiddle: ['mak', 'tA'], sight: ['kar', 'tA'], smash: ['kat', 'tA'], fury: ['kat', 'tB'], bot: ['mak', 'tB'], boot: ['kat', 'tA'], fire: ['kat', 'tC'], cool: ['mak', 'tC'], hug: ['', 'tB'], jump: ['', 'tJ'], go: ['', 'dp'], hoist: ['kat', 'tB'], cape: ['kar', 'tJ'], cheer: ['kar', 'tB'], light: ['kar', 'tC'] };
 function coach(dt) {
   const b = G.boss, h = act(); let k = '', wait = .5; if (b && !b.exam && !G.over && !b.free) { k = G.hot > 0 && (b.step3 === 'fire' || (G.tut && b.step3 !== 'hug')) ? 'cool' : b.step3; const at = STEPS.indexOf(k === 'cool' ? 'fire' : k); if (b.hits !== G.stepN) { G.stepN = b.hits; G.stepK = -1; G.stuck = 0; } if (at > G.stepK) { G.stepK = at; G.stuck = 0; } G.stuck += dt; if (k === 'fire' && b.bites) G.stuck = Math.min(G.stuck, 4); wait = G.tut ? 2.5 : 26 - Math.min(16, (G.lost || 0) * 8); G.memory = !G.tut && G.stuck > (G.lost ? 4 : k === 'fiddle' ? 10 : 6) && MEM[k] ? k : ''; if (G.memory && !G.fired.has('mem' + k)) { G.fired.add('mem' + k); bubble(...MEM[k]); } if (G.stuck < (k === 'hug' ? 1.2 : wait)) k = ''; }
@@ -240,7 +240,7 @@ function powers(h, fid, dt) {
     if (In.ap && cd('smash', .32)) { if (G.hot > 0) tooHot(); else smash(h); }
     if (In.bp && cd('kb', .4)) {
       const w = readable(h);
-      const up = !w && hoistable(h); if (up) hoist(h, up); else if (w) { G.fury = longer(11, 16); Snd.play('fury'); bubble('kat', WRONG_LINES[w.k], { big: 1 }); ring(x, y, 220, .6, '#ff6a2a'); puff(x, y - 20, 24, ['#ff6a2a', '#ffce3a'], { up: 160, g: -100 }); if (!calm) G.shake = .4; w.seen = 1; } else throwSister(h, x, y);
+      const up = !w && hoistable(h); if (up) hoist(h, up); else if (w) { G.fury = longer(11, 16); Snd.play('fury'); bubble('kat', WRONG_LINES[w.k], { big: 1 }); h.act = 'smash'; h.actT = .24; ring(x, y, 220, .6, '#ffd23f'); puff(w.x + 24, w.y - 10, 26, ['#ffd23f', '#fff', '#7de6d2'], { k: 'star', g: 0, v: 200 }); w.seen = 1; } else throwSister(h, x, y);
     }
   } else {
     if (In.ap && cd('sight', .6)) {
@@ -260,7 +260,7 @@ function smash(h) {
   h.act = 'smash'; h.actT = .24; const [x, y] = mid(h), fury = G.fury > 0, rw = sk('ham') ? 112 : 80, R = { x: h.face > 0 ? x - 6 : x + 6 - rw, y: h.y - 30, w: rw, h: h.h + 32 }; let hit = false;
   if (sk('comet')) G.shots.push({ x: x + h.face * 40, y: h.y + 26, vx: h.face * 520, vy: 0, g: 0, r: 20, k: 'comet', t: 0 }); for (const q of G.shots) if (q.k !== 'comet' && over({ x: q.x - 14, y: q.y - 14, w: 28, h: 28 }, R)) { q.dead = 1; hit = true; puff(q.x, q.y, 8, '#fff'); }
   const c0 = Math.floor(R.x / T), c1 = Math.floor((R.x + R.w) / T), r0 = Math.max(0, Math.floor((h.y - 8) / T)), r1 = Math.floor((h.y + h.h - 4) / T);
-  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const q = tileAt(c, r); if (q === 'X' || (q === 'R' && fury)) { flood(c, r, q); hit = true; if (!(G.cool.qp > 0)) { G.cool.qp = 1.5; bubble('kat', bag('wall')); } } else if (q === 'R' && !(G.cool.rw > 0)) { G.cool.rw = 5; hit = true; bubble('kat', 'It won’t break. I’m not mad ENOUGH.'); } }
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const q = tileAt(c, r); if (q === 'X' || (q === 'R' && fury)) { flood(c, r, q); hit = true; if (!(G.cool.qp > 0)) { G.cool.qp = 1.5; bubble('kat', bag('wall')); } } else if (q === 'R' && !(G.cool.rw > 0)) { G.cool.rw = 5; hit = true; bubble('kat', 'It won’t budge. I need to get on a ROLL. What needs FIXING around here?'); } }
   { const n = G.ents.find(e => e.type === 'num' && !e.gone && over({ x: e.x + 2, y: e.y - 14, w: 44, h: 62 }, R)); if (n) { hit = true; hitNum(n); } }
   for (const e of G.ents) if (e.type === 'foe' && !e.fly && over(e, R)) {
     if (!sees(e)) continue; hit = true;

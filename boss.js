@@ -16,7 +16,7 @@ function glyph(c, k) { // little pictures: also used on the carved stones
   else if (k === 'light') { F('#ffd23f', [-8, -16, 16, 16], [-5, 0, 10, 4]); F('#5d6880', [-5, 5, 10, 8]); F('#ffae3c', [-18, -9, 6, 3], [12, -9, 6, 3], [-1.5, -23, 3, 5]); }
   else if (k === 'cloud') { F('#ffd23f', [-20, -2, 40, 14], [-12, -11, 24, 12]); F('#ffffff', [-17, 0, 34, 9], [-9, -8, 18, 10]); F(I, [-6, 1, 3, 3], [4, 1, 3, 3], [-3, 5, 7, 2]); }
   else if (k === 'throw' || k === 'hoist') { const y = k === 'hoist' ? 0 : 4; F('#e0402a', [-13, 2, 9, 12]); F('#ffdcc2', [-12, -6, 7, 7]); F('#8a6cf0', [5, -8 - y, 9, 11]); F('#ffdcc2', [6, -15 - y, 7, 7]); F(I, [-4, 3, 4, 3], [0, -2, 4, 5], [-13, 14, 3, 4], [-7, 14, 3, 4]); if (k === 'hoist') F('#8a96ac', [2, 5, 18, 14]); else F('#ffae3c', [-2, -16, 4, 3], [16, -20, 4, 3]); }
-  else if (k === 'mad') { F('#e0402a', [-13, -11, 26, 24]); F(I, [-9, -5, 7, 3], [2, -5, 7, 3], [-7, -1, 4, 5], [3, -1, 4, 5], [-6, 8, 12, 2]); F('#ffae3c', [-10, -18, 5, 6], [-2, -20, 5, 8], [6, -18, 5, 6]); }
+  else if (k === 'mad') { F('#8a96ac', [-4, -4, 8, 22], [-11, -17, 7, 12], [4, -17, 7, 12], [-8, -8, 16, 7]); F('#e6edf5', [-4, -4, 3, 22], [-11, -17, 3, 12]); F('#ffd23f', [-20, -4, 4, 4], [16, -4, 4, 4], [-17, 8, 3, 3], [14, 9, 3, 3], [-1.5, -23, 3, 5]); } // a wrench: something needs fixing
   else if (k === 'heart') { c.fillStyle = '#ff5f8a'; heart(c, 0, 0, 17); } else if (k === '?') { c.font = '24px "Press Start 2P"'; c.textAlign = 'center'; c.fillStyle = I; c.fillText('?', 1, 13); }
 }
 const TUBX = 9.6 * T;
@@ -42,7 +42,7 @@ class Wolf {
   smash(h, R, fury) {
     if (this.state !== 'calm') return false; const g = this.tag; if (Math.abs(h.x + 15 - g.x) > 46 * this.s + 40) return false;
     if (!(this.rune > 0)) { if (!(G.cool.bk > 0)) { G.cool.bk = 4; bubble('kat', 'I don’t know where to hit it! Kára, FIND it!'); } return true; }
-    if (this.big && !fury) { if (!(G.cool.bk > 0)) { G.cool.bk = 4; bubble('kat', 'It’s too thick. I need to be ANGRIER. What’s that stone say?'); } return true; }
+    if (this.big && !fury) { if (!(G.cool.bk > 0)) { G.cool.bk = 4; bubble('kat', 'It’s too thick. I need to get on a ROLL. Does that old stone need FIXING?'); } return true; }
     if (this.tame) { this.hits = 1; this.state = 'done'; this.free = 1; G.over = true; this.t = 9; this.rune = 0; Snd.play('smash'); Snd.play('yip'); puff(g.x, g.y, 40, ['#6b3a20', '#8f5230', '#d9a066'], { v: 300, up: 120 }); bubble('kat', 'BONK. Clean.'); G.memory = ''; setTimeout(() => G.boss === this && UI.win(), 3400); return true; }
     this.hits++; this.state = this.hits >= 3 ? 'done' : 'yelp'; this.t = 1.4; this.charm = 0; this.rune = 0; Snd.play('crack'); Snd.play('yip'); ring(g.x, g.y, 300, .7, '#ff5f8a'); puff(g.x, g.y, 40, ['#8fdcf5', '#dff6fb', '#ffd84a', '#fff'], { v: 320, k: 'star' }); if (!calm) G.shake = .5; UI.stats();
     G.cp = { ...G.L.start, n: -1, levers: {}, hits: this.hits }; if (this.hits < 3) saveMid(G.cp);
