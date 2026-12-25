@@ -113,6 +113,8 @@ const LF = () => [
 ];
 // ---- the morning of the feast. Three small dogs have heard the word "bath."
 const gone_ = ch => () => { const c = Math.floor(act().x / T); for (let x = c; x < c + 14; x++) for (let r = 0; r < ROWS; r++) if (tileAt(x, r) === ch) return false; return true; };
+const lawnTroll = () => G.ents.find(e => e.kind === 'troll' && !e.fly);
+const trollStep = () => { const e = lawnTroll(), a = act(), d = e ? Math.abs(e.x + 29 - a.x - 15) : 0; return !e ? '' : e.dance > 0 ? G.act === 'kat' && d > 92 ? 'go' : 'smash' : G.act === 'mak' && d > 260 ? 'go' : 'fiddle'; };
 const LT = () => [
   seg(26, { 9: '    S     a  a  a   A B F ' }, { nudge: [[0, 8, 'go']] }),
   seg(28, { 8: '           ###              ', 9: '      ###  ###    a  a      ', 10: '#########  ####  ###########', '11-12': '#########~~####~~###########' }, { nudge: [[3, 16, 'jump']] }),
@@ -120,6 +122,8 @@ const LT = () => [
   seg(22, { 6: '        a a a         ', '7-9': '      #######      B  ' }, { nudge: [[1, 6, 'climb', () => !G.together], [6, 13, 'hoist', () => G.together]] }),
   seg(30, { 9: '                       a  a   ', 10: '######  hhhh  hhhh  ##########', '11-12': '######~~~~~~~~~~~~~~##########' }, { nudge: [[1, 6, 'sight', () => Object.keys(G.hid).length > 0], [4, 19, 'jump']] }),
   seg(12, { 9: '     G      ' }),
+  seg(30, { '8-9': '      #####                   ', 7: '             a a a            ', 10: '###########       ############', 11: '###########~~~~~~~############', 12: '###########~~~~~~~############' }, { demo: [[3, 'kar', 'My CAPE! If I hold {J} the whole way, I FLOAT!', 'cape']], nudge: [[4, 18, 'cape']] }),
+  seg(32, { '0-6': '        #################       ', 9: '                 t          a a ' }, { demo: [[5, 'mak', 'A lawn troll. He’s solid rock, unless he’s DANCING. Fiddle first. Then Katla.', 'troll']], nudge: [[4, 27, trollStep]] }),
   SUM({ 9: '       y    y    y     KK   F ' }, { nudge: [[4, 21, 'sum', gone_('K')]] }),
   seg(30, { 4: '              a a a           ', '5-8': '             ######           ', 9: '           c ######      A    ' }, { nudge: [[6.5, 13, 'cheer', () => G.ents.some(e => e.type === 'cloud' && e.lined && Math.abs(e.x - act().x) < 500)], [9, 13, 'jump']] }),
   seg(30, { '0-6': '            ###               ', '7-9': '            ZZZ               ', 9: '            ZZZ        B      ' }, { nudge: [[8.8, 12, 'fire', gone_('Z')]] }),
@@ -191,7 +195,7 @@ const STAGES = [
   {
     id: 'f1', kind: 'plat', world: 'final', song: 'final', segs: LF(), ch: 'final', next: 'b5', name: 'The Long Hallway', title: 'The All-Thing Courthouse, room one', epi: 'Attendance: 0. Attendance: 0. Attendance: 0. Attendance: one squirrel. He was lost.', by: 'Low-Key’s grade book',
     intro: [
-      say('bino', 'You’ve got all three pieces. The Sun Stone’s behind his classroom. It would be.', { e: 4 }), say('kat', 'Is this how it went at HEYMAGEDDON?'), say('bino', 'No, sugar. We used the stairs.', { e: 6 }), say('pop', 'You’ve got your hammer?'), say('kat', 'ALWAYS.'), say('pop', 'You’ve got your sisters?'), say('kat', '…Always.'),
+      say('kat', 'We PARKED in a SCHOOL.'), say('mak', 'I’m between the lines. Look at that. BETWEEN the LINES.'), say('bino', 'The Sun Stone’s right behind his classroom. It would be.', { e: 4 }), say('kat', 'Is this how it went at HEYMAGEDDON?'), say('bino', 'No, sugar. We used the stairs.', { e: 6 }), say('pop', 'Still got your sisters, Katla?', { e: 1 }), say('kat', '…Always.'),
       say('bino', 'Then go on. And whatever that stone asks for, you don’t have to answer fast.', { e: 6 }),
     ],
     outro: [say('mak', 'Room one. There’s a light on.'), say('kar', 'There’s ONE desk.')], learn: 'If a hallway is quiet, it might be because nobody ever came.',
@@ -230,12 +234,14 @@ const QUIPS = {
   wall: ['That wall had it coming. It knows what it did.', 'I’ve made a door. You’re welcome.', 'Load-bearing? Not anymore!', 'I don’t open doors. I open WALLS.', 'It was crooked. Now it’s gravel. Gravel can’t BE crooked.', 'Knock knock.', 'Somebody built that with no pride at all.', 'Renovation!', 'It was in the way. That’s a crime in at least one country. Mine.', 'Pop Pop’s going to want those bricks.'],
   rock: ['That rock had a bad attitude.', 'It was looking at me.', 'Landscaping!', 'It was 400 million years old and it NEVER improved.', 'Two rocks now. You’re welcome, rock fans.', 'It started it.', 'That’s the third-rudest rock I’ve met.', 'I was told there’d be apples in these.', 'Sit up straight! Oh. You’re a rock. Still.', 'Now it’s pebbles. Pebbles know their place.', 'Rock, paper, HAMMER.', 'It was in the way of my walk. I’m WALKING here.', 'Somebody had to. It was me. It’s always me.', 'Geology is over.', 'It didn’t even try to dodge.', 'I feel better. I felt fine before. I feel better.'],
   thrown: ['Wheeeee!', 'I can see our house from here!', 'I trust yoooooou!', 'Best sister ever!', 'Hello, birds!'],
+  brick: [['kat', 'Kára. You turned on a WALL.'], ['mak', 'I’m stuck behind your ELECTRICITY.'], ['kat', 'I have been defeated by a LAMP.'], ['kar', 'It’s a very SPECIFIC light! It’s also a very specific wall!'], ['mak', 'Who wires a light to a BRICK? I have notes.'], ['kat', 'Turn it off. TURN IT OFF. I’m losing to INTERIOR DESIGN.'], ['kar', 'Oops! That’s the side effect!'], ['mak', 'Fun fact: gold bricks are heavy. Less fun fact: I can’t leave.'], ['kat', 'I could smash it, but it’s made of BRIGHTNESS.'], ['kar', 'Look how SHINY our problem is!'], ['kat', 'This is why nobody lets you near the light switch at HOME.'], ['mak', 'Step one: click it. Step two: apologize to Katla.']],
+  brickdark: [['kat', 'Now there’s a wall because it’s DARK? Pick ONE!'], ['mak', 'So it’s a wall when it’s off. That’s not a light switch. That’s a door with moods.'], ['kar', 'These bricks are shy! They only come out in the dark!']],
   nothrow: ['Nobody close enough to throw. I’ve considered throwing myself.', 'I need a sister to throw. Any sister.'],
   happy: ['No sad clouds here! That’s also nice!', 'I’m proud of this rock. It’s doing great.', 'You know what’s good about today? The sky’s still up there!', 'Somewhere, a goat is having a wonderful day.', 'We’re lost, but we’re lost TOGETHER!'],
   botdie: ['Boltr’s journal: “Day over. Beep.”', 'Boltr is fine. He keeps a spare Boltr.', 'He died as he lived: walking in a straight line.'],
   far: ['They can’t hear you. Get closer, or find a gong.', 'Too far! Or there’s a wall in the way. Walls are rude like that.'],
   nopush: ['Too heavy! This is a Katla-sized crate.', 'It won’t budge. I pushed it with my whole mind.'],
-  idle: [['kat', 'Are we WAITING for something? I don’t wait well.'], ['mak', 'Boltr has composed a poem. “Beep. Beep beep. Beep.” It’s about loss.'], ['kar', 'I like this part. Nothing’s on fire!'], ['kat', 'If I were a tree, I’d be a better tree than that one.'], ['mak', 'I could invent a faster way to stand here.'], ['kar', 'That cloud looks like a slightly different cloud!']],
+  idle: [['kat', 'Are we WAITING for something? I don’t wait well.'], ['mak', 'Boltr has composed a poem. “Beep. Beep beep. Beep.” It’s about loss.'], ['kar', 'I like this part. Nothing’s on fire!'], ['kat', 'If I were a tree, I’d be a better tree than that one.'], ['mak', 'I could invent a faster way to stand here.'], ['kar', 'That cloud looks like a slightly different cloud!'], ['heim', 'I CAN SEE YOU STANDING STILL. FROM HERE. IT’S VERY GOOD STANDING.'], ['heim', 'I SEE THE PROBLEM. IT’S THE PART WHERE NOBODY’S MOVING.']],
 };
 // a shuffled bag: every line gets its turn before any line comes back
 const BAGS = {}; const bag = k => { const b = BAGS[k] ||= []; if (!b.length) { b.push(...QUIPS[k].map((_, i) => i).sort(() => Math.random() - .5)); if (b[b.length - 1] === BAGS[k + '!']) b.unshift(b.pop()); } const i = b.pop(); BAGS[k + '!'] = i; return QUIPS[k][i]; };
@@ -243,7 +249,7 @@ const quip = () => { if (G.cool.qp > 0) return; G.cool.qp = 1.1; bubble('kat', b
 const TIPS = ['Pop Pop says: measure nothing, cut everything. Please do not take this tip near a real board.', 'Bino says: back in my day, numbers didn’t exist. We had “some,” and we were GRATEFUL.', 'A troll’s favorite dance is “the one where I don’t step on you.”', 'Boltr has never lost a staring contest. Boltr has no eyelids.', 'Real Vikings didn’t wear horned helmets. Nobody has been brave enough to tell Katla.', 'Lost socks are worth nothing. Collect them anyway. That’s what makes it noble.', 'This tip has been replaced by a squirrel.', 'If you can read this, you’re doing better than most trolls.'];
 
 function compile(st) {
-  const W = st.segs.reduce((a, s) => a + s.w, 0), g = Array.from({ length: ROWS }, () => Array(W).fill(' ')), L = { w: W, g, ents: [], clues: [], sums: [], nudges: [], says: [], marks: [], friends: [], start: null, gongs: [] };
+  const W = st.segs.reduce((a, s) => a + s.w, 0), g = Array.from({ length: ROWS }, () => Array(W).fill(' ')), L = { w: W, g, ents: [], demos: [], clues: [], sums: [], nudges: [], says: [], marks: [], friends: [], start: null, gongs: [] };
   let x0 = 0, wi = 0; const wrongs = st.segs.flatMap(s => s.wrong || []);
   for (const s of st.segs) {
     const rows = {}; for (const k in s.rows) { const [a, b] = k.split('-').map(Number); for (let r = a; r <= (b ?? a); r++) if (!(r in rows) || b === undefined) rows[r] = s.rows[k]; }
@@ -264,7 +270,7 @@ function compile(st) {
         else if (ch === 'a') L.ents.push(Object.assign(e, { type: 'apple' })); else if (ch === 's') L.ents.push(Object.assign(e, { type: 'sock' })); else if (ch === 'k') L.ents.push(Object.assign(e, { type: 'can' })); else if ('rwj'.includes(ch)) L.ents.push(Object.assign(e, { type: 'paw', dog: { r: 'rubble', w: 'solo', j: 'jupiter' }[ch] })); else throw Error('unknown tile ' + ch);
       }
     }
-    (s.nudge || []).forEach(n => L.nudges.push([x0 + n[0], x0 + n[1], n[2], n[3]])); (s.clue || []).forEach(q => L.clues.push({ x: (x0 + q[0]) * T, k: q[1] })); (s.say || []).forEach(h => L.says.push({ c: x0 + h[0], who: h[1], t: h[2] })); (s.mark || []).forEach(m => L.marks.push(x0 + m[0]));
+    (s.demo || []).forEach(q => L.demos.push({ c: x0 + q[0], who: q[1], t: q[2], k: q[3] })); (s.nudge || []).forEach(n => L.nudges.push([x0 + n[0], x0 + n[1], n[2], n[3]])); (s.clue || []).forEach(q => L.clues.push({ x: (x0 + q[0]) * T, k: q[1] })); (s.say || []).forEach(h => L.says.push({ c: x0 + h[0], who: h[1], t: h[2] })); (s.mark || []).forEach(m => L.marks.push(x0 + m[0]));
     if (s.friends2) L.friends.push({ k: 'rubble', x: (x0 + s.w - 11) * T }, { k: 'solo', x: (x0 + s.w - 7.4) * T });
     x0 += s.w;
   }

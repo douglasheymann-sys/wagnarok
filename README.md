@@ -18,6 +18,8 @@ Open `index.html` in a browser. Keep all the files together in one folder.
 
 Progress saves in the browser. The save rune, on the title screen and in Pause, moves a game to another device.
 
+Movie Mode, on the title screen, plays the whole game by itself. After any ending you can go back to town before the finale and try for another one.
+
 ## What's in here
 
 | File | What it does |
@@ -27,11 +29,13 @@ Progress saves in the browser. The save rune, on the title screen and in Pause, 
 | `levels.js` | level maps, chapters and jokes |
 | `boss.js` | dog fights and the Final Exam |
 | `drive.js` | minivan and sled rides |
-| `mini.js` | goat rodeo and rainbow road |
+| `mini.js` | goat rodeo, rainbow road and the drive up it |
 | `town.js` | the open world, neighbors and town jobs |
 | `story.js` | saving, story scenes, dinner and the seven endings |
 | `legend.js` | opening animation |
+| `movie.js` | Movie Mode |
 | `homework.js` | math and logic puzzles, by age |
 | `ui.js` | controls, dialogue and the main loop |
+| `lux.js` | lighting and painted scenery |
 | `render.js`, `art.js`, `pixel.js`, `sprites.js` | drawing |
 | `audio.js` | music and sound, made in the browser |

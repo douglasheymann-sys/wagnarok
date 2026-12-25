@@ -120,13 +120,13 @@ function bubble(who, t, o) { UI.bubble(who, t, o); }
 
 // ---------- getting bonked
 function hurt(dir) {
-  if (G.inv > 0 || G.over || G.sink) return; const a = act(); G.inv = 1.6; if (G.tut) { Snd.play('land'); G.inv = 1.1; a.vy = -260; a.vx = dir * 160; a.stun = .15; puff(...mid(a), 16, ['#6b3a20', '#8f5230', '#d9a066'], { up: 120 }); if (!(G.cool.mud > 0)) { G.cool.mud = 5; bubble(G.act, pick(['Ptoo! MUD!', 'Now I need a bath!', 'He got me! He’s got good AIM!'])); } return; } Snd.play('hurt'); a.vy = -420; a.vx = dir * 330; a.stun = .25; a.thrown = false; if (!calm) G.shake = .25; puff(...mid(a), 8, ['#fff', '#ffd84a']); lose();
+  if (Movie.on || G.inv > 0 || G.over || G.sink) return; const a = act(); G.inv = 1.6; if (G.tut) { Snd.play('land'); G.inv = 1.1; a.vy = -260; a.vx = dir * 160; a.stun = .15; puff(...mid(a), 16, ['#6b3a20', '#8f5230', '#d9a066'], { up: 120 }); if (!(G.cool.mud > 0)) { G.cool.mud = 5; bubble(G.act, pick(['Ptoo! MUD!', 'Now I need a bath!', 'He got me! He’s got good AIM!'])); } return; } Snd.play('hurt'); a.vy = -420; a.vx = dir * 330; a.stun = .25; a.thrown = false; if (!calm) G.shake = .25; puff(...mid(a), 8, ['#fff', '#ffd84a']); lose();
 }
 function snack() { // one of Bino's cookies saves the day, automatically
   if (!(Store.d.snack > 0)) return false; Store.d.snack--; G.hearts = maxHearts(); Store.save(); UI.stats(); Snd.play('lining'); bubble(G.act || 'kat', pick(['*CRUNCH* Bino’s emergency cookie! I’m BACK!', '*chomp* Is that CARROT? I feel AMAZING.', '*munch* I was saving that. Worth it.'])); if (G.mode === 'plat') puff(...mid(act()), 24, ['#ff5f8a', '#ffd23f', '#fff'], { k: 'heart', g: -60 }); return true;
 }
 function lose() {
-  if (G.tut) return; // bath day: nobody gets hurt, they just get wet
+  if (G.tut || Movie.on) return; // bath day: nobody gets hurt, they just get wet
   G.hearts--; UI.stats(); if (G.hearts > 0) { if (G.hearts === 1) Snd.play('no'); return; } if (snack()) return;
   G.over = true; G.lost = (G.lost || 0) + 1; Snd.song(null); Snd.play('sunfall'); UI.toast('Oof!'); bubble('teach', pick(QUIPS.out)); const b = G.boss; if (b && G.cp && b.hits) { G.cp.hits = Math.max(0, G.easy ? b.hits - 1 : 0); saveMid(G.cp); }
   setTimeout(() => { if (G.mode === 'plat') UI.wipe(() => { loadPlat(G.cp || { ...G.L.start, n: -1, levers: {} }); Snd.song(STAGES[G.stage].song); if (b) bubble(b.exam ? 'teach' : b.kind, b.exam ? 'You came BACK? Nobody comes back.' : 'Grrr… *a little more ice creeps over him*'); }); }, 1500);
@@ -162,6 +162,7 @@ function stepPlat(dt) {
   coach(dt);
   // story beats
   const col = act().x / T; for (const s of L.says) { const key = s.c + s.t; if (Math.abs(col - s.c) < 1.2 && !G.fired.has(key)) { G.fired.add(key); bubble(s.who, s.t); } }
+  const dm = L.demos.find(q => !G.fired.has('demo' + q.c) && col > q.c && col < q.c + 6); if (dm && act().ground) { G.fired.add('demo' + dm.c); talk([say(dm.who, dm.t, { demo: dm.k })]); }
   // cameras
   const a = act(), tx = clamp(G.boss?.exam ? clamp(14 * T - V.w / 2, a.x + 15 - V.w * .86, a.x + 15 - V.w * .14) : G.boss ? clamp((a.x + G.boss.x) / 2 - V.w / 2, a.x - V.w * .8, a.x - V.w * .2) : a.x + 15 - V.w * .44 + a.face * V.w * .05, 0, L.w * T - V.w); if (a.ground || G.sink) G.deep = !!G.sink || a.y + a.h > 10 * T + 14; const ty = camY(a.y + 23 - V.h * .58, G.deep);
   { const w = readable(a); UI.verb(G.boss?.canHug?.(a) ? 'Hug' : w ? w.k === 3 ? 'Read' : 'Inspect' : hoistable(a) ? 'Hoist' : null); }
@@ -172,10 +173,10 @@ function stepPlat(dt) {
 }
 const STEPS = ['fiddle', 'bot', 'boot', 'sight', 'fury', 'smash', 'fire', 'hug']; // how far into a round you've got
 const MEM = { fiddle: ['kar', 'Remember bath day? He got so quiet when Makhild played.'], bot: ['kat', 'Bath day. What did he drop everything to chase? It went BEEP.'], boot: ['mak', 'This morning he yawned at Boltr… right up until somebody sent Boltr FLYING.'], sight: ['mak', 'Kára found it last time. She just LOOKED.'], smash: ['kar', 'Just like the mud on his collar, Katla! One bonk!'], fury: ['mak', 'Katla’s strongest right after something BOTHERS her. Is anything crooked?'], fire: ['kar', 'This morning it was a popsicle. Something warm got it out!'], cool: ['kat', 'MAKHILD. The FRIDGE. Like last TIME.'], hug: ['kar', 'I know what he wants. It’s what he always wants.'] };
-const WHO = { sum: ['kat', 'tA'], climb: ['kat', 'tJ'], fiddle: ['mak', 'tA'], sight: ['kar', 'tA'], smash: ['kat', 'tA'], fury: ['kat', 'tB'], bot: ['mak', 'tB'], boot: ['kat', 'tA'], fire: ['kat', 'tC'], cool: ['mak', 'tC'], hug: ['', 'tB'], jump: ['', 'tJ'], go: ['', 'dp'], hoist: ['kat', 'tB'], cheer: ['kar', 'tB'], light: ['kar', 'tC'] };
+const WHO = { sum: ['kat', 'tA'], climb: ['kat', 'tJ'], fiddle: ['mak', 'tA'], sight: ['kar', 'tA'], smash: ['kat', 'tA'], fury: ['kat', 'tB'], bot: ['mak', 'tB'], boot: ['kat', 'tA'], fire: ['kat', 'tC'], cool: ['mak', 'tC'], hug: ['', 'tB'], jump: ['', 'tJ'], go: ['', 'dp'], hoist: ['kat', 'tB'], cape: ['kar', 'tJ'], cheer: ['kar', 'tB'], light: ['kar', 'tC'] };
 function coach(dt) {
-  const b = G.boss, h = act(); let k = '', wait = .5; if (b && !b.exam && !G.over && !b.free) { k = G.hot > 0 && (b.step3 === 'fire' || G.tut) ? 'cool' : b.step3; const at = STEPS.indexOf(k === 'cool' ? 'fire' : k); if (b.hits !== G.stepN) { G.stepN = b.hits; G.stepK = -1; G.stuck = 0; } if (at > G.stepK) { G.stepK = at; G.stuck = 0; } G.stuck += dt; if (k === 'fire' && b.bites) G.stuck = Math.min(G.stuck, 4); wait = G.tut ? 2.5 : 26 - Math.min(16, (G.lost || 0) * 8); G.memory = !G.tut && G.stuck > (G.lost ? 4 : k === 'fiddle' ? 10 : 6) && MEM[k] ? k : ''; if (G.memory && !G.fired.has('mem' + k)) { G.fired.add('mem' + k); bubble(...MEM[k]); } if (G.stuck < wait) k = ''; }
-  else { G.memory = ''; const c = h.x / T, n = !b && G.tut && G.L.nudges.find(n => c >= n[0] && c < n[1] && !(n[3] && n[3]())); k = n ? n[2] : ''; if (n && n[2] === 'fire' && G.hot > 0) k = 'cool'; }
+  const b = G.boss, h = act(); let k = '', wait = .5; if (b && !b.exam && !G.over && !b.free) { k = G.hot > 0 && (b.step3 === 'fire' || (G.tut && b.step3 !== 'hug')) ? 'cool' : b.step3; const at = STEPS.indexOf(k === 'cool' ? 'fire' : k); if (b.hits !== G.stepN) { G.stepN = b.hits; G.stepK = -1; G.stuck = 0; } if (at > G.stepK) { G.stepK = at; G.stuck = 0; } G.stuck += dt; if (k === 'fire' && b.bites) G.stuck = Math.min(G.stuck, 4); wait = G.tut ? 2.5 : 26 - Math.min(16, (G.lost || 0) * 8); G.memory = !G.tut && G.stuck > (G.lost ? 4 : k === 'fiddle' ? 10 : 6) && MEM[k] ? k : ''; if (G.memory && !G.fired.has('mem' + k)) { G.fired.add('mem' + k); bubble(...MEM[k]); } if (G.stuck < (k === 'hug' ? 1.2 : wait)) k = ''; }
+  else { G.memory = ''; const c = h.x / T, n = !b && G.tut && G.L.nudges.find(n => c >= n[0] && c < n[1] && !(n[3] && n[3]())); k = n ? typeof n[2] === 'function' ? n[2]() : n[2] : ''; if (n && n[2] === 'fire' && G.hot > 0) k = 'cool'; }
   if (!WHO[k]) return UI.nudge(''); let [id, btn] = WHO[k]; if (k === 'hug' && b.hugs?.has(G.act)) id = IDS.find(i => !b.hugs.has(i)); UI.nudge(id && id !== G.act ? 'w_' + id : btn);
 }
 function touchTile(b, ch) { for (let r = Math.floor(b.y / T); r <= Math.floor((b.y + b.h - 1) / T); r++) for (let c = Math.floor(b.x / T); c <= Math.floor((b.x + b.w - 1) / T); c++) if (tileAt(c, r) === ch) return true; return false; }
@@ -196,6 +197,7 @@ function stepHero(h, dt) {
     if (bl.crate && h.ground) { if (h.id === 'kat') { const c = bl.crate; if (!moveX(c, Math.sign(vx0) * 105 * dt)) { h.vx = Math.sign(vx0) * 105; h.push = .1; } else h.vx = 0; } else { h.vx = 0; if (!(G.cool.np > 0)) { G.cool.np = 6; bubble(h.id, pick(QUIPS.nopush)); } } }
     else if (!h.thrown) h.vx = 0;
   }
+  if (bl && !bl.crate && '89'.includes(tileAt(bl.c, bl.r)) && h.ground && Math.abs(vx0) > 40) brickJoke(tileAt(bl.c, bl.r));
   if (bl && bl.k && !bl.crate && tileAt(bl.c, bl.r) === 'W' && h.ground && !(G.cool.hw > 0)) { G.cool.hw = 1.5; UI.homeworkWall(bl.c, bl.r); }
   if (h.ground && !(h.lastG && h.lastG.x === h.x)) h.lastG = { x: h.x, y: h.y }; if (h.ground) h.noLeave = false;
   const air = !h.ground, vy0 = h.vy, py = h.y + h.h; moveY(h, h.vy * dt); if (air && h.ground && h.id === 'kat' && G.together && h.lastG && !h.noLeave && h.lastG.y - h.y > 2.45 * T) leaveBelow(h);
@@ -211,6 +213,7 @@ function stepHero(h, dt) {
   if (In.wp) { if (G.together) { split(); G.wait = true; bubble(pick(IDS.filter(i => i !== G.act)), pick(['We’ll wait here!', 'Staying put!', 'Guarding this exact spot.'])); Snd.play('page'); UI.who(); } else if (gather()) { Snd.play('swap'); UI.who(); } else { Snd.play('no'); bubble('teach', pick(QUIPS.far)); } }
   powers(h, fid, dt);
 }
+function brickJoke(q) { if (G.cool.bk > 0) return; G.cool.bk = 7; const L = bag(q === '8' ? 'brick' : 'brickdark'); bubble(L[0], L[1]); }
 function follow(dt) {
   const a = act(), n = G.trail.length, still = a.ground && Math.abs(a.vx) < 20;
   IDS.filter(i => i !== G.act).forEach((id, k) => {
@@ -338,7 +341,7 @@ function addCans(n) { Store.d.cans = clamp(Store.d.cans + n, 0, 24); Store.save(
 function heatStep(dt) { if (G.hot > 0) { if ((G.hot -= dt) <= 0) { G.heat = 0; UI.who(); bubble('kat', 'Okay. I can feel my tongue again.'); } } else G.heat = Math.max(0, G.heat - dt / 7); if (Store.d.cans < 1 && Store.d.lost !== 'mak' && (G.fizz = (G.fizz || 0) + dt) > 18) { G.fizz = 0; addCans(1); bubble('mak', 'There’s always one more behind the milk.'); } }
 function tooHot() { if (G.cool.th > 0) return; G.cool.th = 2.5; Snd.play('no'); bubble('kat', pick(['HAAAH! TOO SPICY! Makhild! COKE! NOW!', 'I can see through TIME. Get me a DRINK.'])); }
 function gone(id) { if ((G.cool.go || 0) > 0) return; G.cool.go = 3; Snd.play('no'); bubble(id, { mak: 'I opened the fridge. There’s one salad.', kat: 'I gave them to the sun. It’d better be HAPPY.', kar: '*click* …Nothing. But look how bright it is outside!' }[id]); }
-function toggleLight() { G.light = !G.light; Snd.play('switch'); if (!calm && G.mode === 'plat' && G.L.g.some(r => r.includes('8') || r.includes('9'))) G.shake = .08; UI.who(); }
+function toggleLight() { G.light = !G.light; Snd.play('switch'); if (G.mode === 'plat') { const walled = IDS.some(id => { const h = G.hs[id], r0 = Math.floor(h.ry / T), c0 = Math.floor((h.rx + 15) / T); for (let r = r0; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) if (tileAt(c, r) === (G.light ? '8' : '9')) return true; return false; }); if (walled) { G.cool.lt = 6; setTimeout(() => G.mode === 'plat' && brickJoke(G.light ? '8' : '9'), 350); } } if (!calm && G.mode === 'plat' && G.L.g.some(r => r.includes('8') || r.includes('9'))) G.shake = .08; UI.who(); }
 // a Coke for Katla puts the fire out, wherever they are
 function shareCoke(d) { if (G.hot > 0 && d < 190) { G.hot = 0; G.heat = 0; bubble('kat', pick(['AAAH. Thank you. You’re my favorite sister. Today.', 'Glug glug glug. …BUUURP. I’m back.'])); UI.who(); return true; } return false; }
 function treasure(h) {

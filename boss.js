@@ -152,19 +152,25 @@ class Howler {
     if (this.hits >= 3) { this.go('lost', 1e9); this.shots = []; bubble('solo', '…', {}); setTimeout(() => G.boss === this && bubble('kar', 'The snow stopped. He’s just… standing there.'), 1500); } else { this.go('yelp', 1); bubble('mak', this.hits === 1 ? 'I can see his EYES! He has EYES!' : 'One more knot! Has anyone seen Boltr?'); } return true;
   }
   smash(h, R) { if (this.hits >= this.of || !over(this.box, R)) return false; if (!(G.cool.bk > 0)) { G.cool.bk = 4; bubble('kat', pick(['I’m not hitting the DOG. I’m hitting NEAR the dog.', 'It’s all FUR. This is a job for a hair dryer.'])); } return true; }
-  canHug(h) { return this.hits >= this.of && this.state === 'lost' && !this.hugs.has(h.id) && Math.abs(h.x + 15 - this.x) < 62 * this.s + 40; }
+  canHug(h) { return this.hits >= this.of && this.state === 'lost' && !this.hugs.has(h.id); } // from anywhere: she runs over
   hug(h) {
-    if (!this.canHug(h)) return false; this.hugs.add(h.id); h.act = 'cast'; h.actT = .6; Snd.play('lining'); for (let i = 0; i < 12; i++) puff(h.x + 15 + rnd(-30, 30), h.y - 10, 1, '#ff5f8a', { k: 'heart', g: -60 });
+    if (this.state !== 'lost') return false; const left = IDS.filter(i => !this.hugs.has(i));
+    if (this.hugs.has(h.id)) { if (!(G.cool.hg > 0)) { G.cool.hg = 3; this.ask(left[0]); } return true; } // no robots, no throwing. It's hug time.
+    if (Math.abs(h.x + 15 - this.x) > 50 * this.s) { this.goer = h.id; return true; }
+    this.goer = 0; this.idle = 0; this.hugs.add(h.id); h.act = 'cast'; h.actT = .6; Snd.play('lining'); for (let i = 0; i < 12; i++) puff(h.x + 15 + rnd(-30, 30), h.y - 10, 1, '#ff5f8a', { k: 'heart', g: -60 });
     bubble(h.id, this.tame ? { mak: 'Got you! You smell like a pond.', kat: 'You are SO much trouble and SO much hair.', kar: 'He LOVES hugs! He loves them more than running!' }[h.id] : { mak: 'Hey, big guy. You caught us. Good JOB.', kat: 'You are SO much trouble and SO much hair.', kar: 'We’re not running away. We were never running away from YOU.' }[h.id]); this.lie = 1;
     if (this.hugs.size >= 3) { this.go('done', 1e9); G.over = true; G.memory = ''; this.free = 1; Snd.play('win'); ring(this.x, this.y - 60, 420, 1, '#ff8fb8'); setTimeout(() => G.boss === this && UI.win(), this.tame ? 3800 : 3000); } return true;
   }
+  ask(id) { bubble(id, { mak: 'Wait, I haven’t hugged him yet!', kat: 'Hey! Where’s MY hug?', kar: 'My turn! My turn! My turn!' }[id]); }
   go(s, t) { this.state = s; this.t = t; this.k = 0; this.sat = 0; if (s === 'howl') { Snd.play('howl'); this.side = this.x < G.L.w * T / 2 ? 1 : -1; } }
   step(dt) {
     const a = act(), ax = a.x + 15, L = G.L.w * T, half = 59 * this.s, lo = T + half, hi = L - T - half, s = this.state, sp = 1 + this.hits * .16, b = G.bot; this.t -= dt; this.heard = (this.heard || 0) - dt; if (this.heard <= 0) this.charm = Math.max(0, this.charm - dt * .15); this.moving = false; this.k += dt;
     this.mouth = s === 'howl' ? 1.4 : s === 'charge' || s === 'zoom' ? .7 : 0; this.lie += ((s === 'proud' || s === 'done' || (s === 'lost' && this.hugs.size) ? 1 : 0) - this.lie) * Math.min(1, dt * 7); const wh = this.tame ? 0 : s === 'howl' ? .75 : this.hits >= 3 ? 0 : .22; this.white += (wh - this.white) * dt * (s === 'howl' ? .5 : 2);
     if (this.y < 10 * T || this.vy < 0) { this.vy += GRAV * .8 * dt; this.y += this.vy * dt; if (this.y >= 10 * T) { this.y = 10 * T; this.vy = 0; Snd.play('land'); if (!calm) G.shake = .15; puff(this.x, this.y, 14, '#fff', { v: 200, up: 60 }); } }
     const air = this.y < 10 * T - 1, bite = () => { const bx = { x: this.x - half * .62, y: this.y - 62, w: half * 1.24, h: 62 }; if (over(a, bx)) hurt(ax > this.x ? 1 : -1); };
-    if (s === 'done') { if (this.tame) return toTub(this, dt); this.s += (1.03 - this.s) * dt * 1.4; return; } if (s === 'lost') { if (!this.tame) this.s += (1.3 - this.s) * dt; if (!this.hugs.size) this.face = Math.floor(this.k / 1.3) % 2 ? 1 : -1; return; }
+    if (s === 'done') { if (this.tame) return toTub(this, dt); this.s += (1.03 - this.s) * dt * 1.4; return; } if (s === 'lost') { if (!this.tame) this.s += (1.3 - this.s) * dt; if (!this.hugs.size) this.face = Math.floor(this.k / 1.3) % 2 ? 1 : -1; this.bot = 0; G.bot = null;
+      if (this.goer) { const d = this.x - ax; if (this.goer !== G.act || (In.r - In.l) * d < 0) this.goer = 0; else if (Math.abs(d) > 46 * this.s) { a.face = Math.sign(d); a.moving = true; a.run += dt * 12; moveX(a, Math.sign(d) * 300 * dt); if (G.together) G.trail.push({ x: a.x, y: a.y, g: a.ground }); } else this.hug(a); }
+      if (this.hugs.size && (this.idle = (this.idle || 0) + dt) > 5) { this.idle = -4; this.ask(IDS.find(i => !this.hugs.has(i))); } return; }
     if (s === 'wait') { this.face = ax > this.x ? 1 : -1; if (this.t <= 0) this.go('howl', this.tame ? 1e9 : longer(8, 9)); }
     else if (s === 'yelp') { if (this.t <= 0) { this.vy = -760; this.y -= 2; this.to = ax < L / 2 ? hi : lo; this.go('hop', 9); } }
     else if (s === 'hop') { this.moving = true; this.run += dt * 14; this.x += clamp(this.to - this.x, -620 * dt, 620 * dt); this.face = this.to > this.x ? 1 : -1; if (!air && Math.abs(this.to - this.x) < 4) this.go('howl', longer(8, 9)); }
@@ -193,7 +199,10 @@ class Howler {
     if (this.bot) { c.save(); c.translate(snap(this.x + this.face * 74 * this.s), snap(this.y - 12)); c.rotate(this.face * .5); drawBot(c, { t, face: this.face }); c.restore(); }
     const g = this.tag; if (this.state === 'proud') { if (this.tame && this.rune > 0) { } else if (this.rune > 0) { const n = 3 - this.bites, z = 9 + n * 8; c.save(); c.translate(snap(g.x - this.face * 20), snap(g.y + 8)); for (const [a, b, h] of [[-1.3, .5, .8], [0, 0, 1.2], [1.2, .5, .9]]) { c.fillStyle = '#1c2a52'; poly(c, [[(a - .8) * z, 6], [a * z, -h * z - 4], [(a + .8) * z, 6], [a * z, h * z + 4]]); c.fillStyle = Math.floor(t * 6) % 2 ? '#8fdcf5' : '#dff6fb'; poly(c, [[(a - .6) * z, 5], [a * z, -h * z], [(a + .6) * z, 5], [a * z, h * z]]); } c.restore(); } else if (Math.floor(t * 3) % 2) { c.fillStyle = '#c9b8ff'; star(c, g.x, g.y, 14); } }
     if (this.state === 'howl' && this.charm > 0) { const y = this.y - 118 * this.s; c.fillStyle = '#2a1238'; rr(c, this.x - 54, y, 108, 16, 8); c.fillStyle = '#7de6d2'; rr(c, this.x - 51, y + 3, 102 * Math.min(1, this.charm), 10, 5); }
-    const w = { howl: this.charm > 0 ? 0 : 'note', alert: G.stuck > 5 && !this.tame ? 'botup' : 'bot', chase: G.bot && !G.bot.kick ? 'smash' : 0, proud: this.rune > 0 ? 'taki' : 'eye', lost: this.tame ? 'heart' : '?' }[this.state]; if (w) think(c, clamp(this.x + this.face * 40, cam.x + 40, cam.x + V.w - 40), this.y - (this.lie > .5 ? 80 : 112) * this.s, w);
-    if (this.hits >= this.of && !free) IDS.forEach((id, i) => { const x = snap(this.x - 36 + i * 36), y = snap(this.y - 112 * this.s - 48); c.fillStyle = '#0c0812'; heart(c, x, y, 16); c.fillStyle = this.hugs.has(id) ? HERO[id].color : '#5d6880'; heart(c, x, y, 11); });
+    const w = { howl: this.charm > 0 ? 0 : 'note', alert: G.stuck > 5 && !this.tame ? 'botup' : 'bot', chase: G.bot && !G.bot.kick ? 'smash' : 0, proud: this.rune > 0 ? 'taki' : 'eye', lost: this.hugs.size ? 0 : 'heart' }[this.state]; if (w) think(c, clamp(this.x + this.face * 40, cam.x + 40, cam.x + V.w - 40), this.y - (this.lie > .5 ? 80 : 112) * this.s, w);
+    if (this.hits >= this.of && !free) IDS.forEach((id, i) => { // who has hugged him, by face
+      const got = this.hugs.has(id), x = snap(this.x - 57 + i * 57), y = snap(this.y - (this.lie > .5 ? 80 : 112) * this.s - 54 - (got ? 0 : Math.abs(Math.sin(t * 4 + i)) * 9)); c.fillStyle = '#0c0812'; c.fillRect(x - 24, y - 24, 48, 48); c.fillStyle = got ? HERO[id].color : '#ffffff'; c.fillRect(x - 21, y - 21, 42, 42); c.save(); c.beginPath(); c.rect(x - 21, y - 21, 42, 42); c.clip(); c.translate(x, y + { mak: 63, kat: 57, kar: 52 }[id]); drawHero(c, id, { t, face: 1, view: 'f' }); c.restore();
+      c.fillStyle = '#0c0812'; heart(c, x + 18, y + 18, 13); c.fillStyle = got ? '#ff5f8a' : '#ffffff'; heart(c, x + 18, y + 18, 9);
+    });
   }
 }
