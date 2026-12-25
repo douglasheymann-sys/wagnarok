@@ -138,12 +138,12 @@ const say = (who, t, o) => ({ who, t, ...o });
 const STAGES = [
   {
     id: 'l1', kind: 'plat', world: 'midgard', song: 'midgard', segs: L1(), ch: 'rubble', next: 'b1', name: 'Over the Treetops', title: 'Rubble, the high road', epi: 'Great heroes are chosen by destiny, by prophecy, or by standing closest.', by: 'The Big Book of Dooms, chapter one',
-    intro: [say('kat', 'He went this way. And through this wall. And through that OTHER wall.'), say('teach', 'Hey. I’m not following you. I’m walking in the same direction at the same speed.', { e: 5 })],
+    intro: [say('kat', 'He went this way. And through this wall. And through that OTHER wall.'), say('mak', 'I packed my fiddle, some robot parts, and six Cokes.'), say('kar', 'I packed a rock! He looked lonely.'), say('teach', 'Hey. I’m not following you. I’m walking in the same direction at the same speed.', { e: 5 })],
     outro: [say('kar', 'The ground’s shaking! Maybe it’s excited!'), say('kat', 'That’s not the ground. That’s SNORING.')], learn: 'Violence is never the answer. Unless the question is “How do we get past this wall?”',
   },
   {
     id: 'l2', kind: 'plat', world: 'under', song: 'nifl', dark: 1, segs: L2(), ch: 'rubble', next: 'b1', name: 'Under the Hill', title: 'Rubble, the low road', epi: 'Day one. It is dark. I am brave. Beep.', by: 'The private journal of Boltr, a robot',
-    intro: [say('mak', 'He dug all this? He put in CEILINGS.'), say('kar', 'My switch LOVES the dark!')],
+    intro: [say('mak', 'He dug all this? He put in CEILINGS.'), say('kar', 'My switch LOVES the dark!'), say('rat', 'You brought SNACKS? Into a CAVE?'), say('kat', 'You didn’t?')],
     outro: [say('kar', 'It’s warm in here. And it’s breathing.'), say('kat', 'RUBBLE. Is that MY PILLOW?')], learn: 'Never eat three Takis in a row. Or do, but bring a friend with a fridge.',
   },
   {
@@ -154,13 +154,13 @@ const STAGES = [
   },
   {
     id: 'd1', kind: 'drive', next: 'b2', world: 'bifrost', song: 'bifrost', ch: 'solo', name: 'The Bifröst', title: 'Solo, by minivan', epi: 'The Rainbow Highway has no speed limit. Nobody thought anyone would bring a minivan.', by: 'Heimdall, crossing guard, in a complaint letter',
-    intro: [say('kat', 'Why does SHE get to drive?'), say('mak', 'Because last time you pulled over to straighten a stop sign. EVERY stop sign. It took nine hours.'), say('solo', 'AWOOOOO!'), say('kat', 'I call the ROOF.')],
+    intro: [say('mak', 'Everybody in! This is NAGLFAR. In the old stories it’s a ship made of dead men’s fingernails. Ours is a minivan made of old french fries.'), say('kat', 'Why does SHE get to drive?'), say('mak', 'Because last time you pulled over to straighten a stop sign. EVERY stop sign. It took nine hours.'), say('solo', 'AWOOOOO!'), say('kat', 'I call the ROOF.')],
     outro: [say('mak', 'He caught us. He’s got the BUMPER.'), say('kar', 'He looks so confused.')],
     learn: 'Always wear your seat belt. Unless you’re on the roof punching boulders, in which case, how did you even get up there?',
   },
   {
     id: 'b2', kind: 'boss', dog: 'solo', world: 'bifrost', song: 'boss', segs: arena(0), ch: 'solo', name: 'Solo', title: 'He caught the car', epi: 'He chased it for years. We never asked him what he’d DO with it.', by: 'Pop Pop, on Solo and cars',
-    intro: [say('solo', 'AWOOOOOOOO!'), say('kat', 'There’s ice in his hair. AGAIN.'), say('kar', 'He only wants to play. Same as this morning!')],
+    intro: [say('solo', 'AWOOOOOOOO!'), say('kat', 'He howled my EYEBROWS off.'), say('mak', 'Nobody howls over my solo.'), say('kar', 'He IS Solo.'), say('kat', 'There’s ice in his hair. AGAIN. So I smash the ice.'), say('mak', 'It’s matted into his FUR, Katla. You can’t hammer a haircut.'), say('kar', 'He only wants to play. Same as this morning!')],
     outro: [say('solo', 'Hrrk— *ptoo*', { free: 1, do: 'shard' }), say('kar', 'Piece of the sun! And a mitten! And another mitten! They MATCH!'), say('kat', 'He was so LOUD. And now he’s so… little.', { care: 'solo' })],
     learn: 'Be careful what you chase. Someday you’ll catch it, and then you’ll have a bumper.',
   },
@@ -172,23 +172,23 @@ const STAGES = [
   },
   {
     id: 'b4', kind: 'boss', dog: 'solo', sled: 1, world: 'midgard', song: 'boss', segs: arena(0), ch: 'solo', name: 'Solo', title: 'He caught the sled', epi: 'Tall dog. Much hair. Played fetch with robot. Robot was the ball. Beep.', by: 'The private journal of Boltr, a robot',
-    intro: [say('solo', 'AWOOOOOOOO!'), say('kat', 'There’s ice in his hair. AGAIN.'), say('kar', 'He only wants to play. Same as this morning!')],
+    intro: [say('solo', 'AWOOOOOOOO!'), say('kat', 'He howled my EYEBROWS off.'), say('mak', 'Nobody howls over my solo.'), say('kar', 'He IS Solo.'), say('kat', 'There’s ice in his hair. AGAIN. So I smash the ice.'), say('mak', 'It’s matted into his FUR, Katla. You can’t hammer a haircut.'), say('kar', 'He only wants to play. Same as this morning!')],
     outro: [say('solo', 'Hrrk— *ptoo*', { free: 1, do: 'shard' }), say('kar', 'Piece of the sun! And a mitten! And another mitten! They MATCH!'), say('kat', 'He was so LOUD. And now he’s so… little.', { care: 'solo' })],
     learn: 'Be careful what you chase. Someday you’ll catch it, and then you’ll have a bumper.',
   },
   {
     id: 'l3', kind: 'plat', world: 'nifl', song: 'nifl', segs: L3(), ch: 'jupiter', next: 'b3', name: 'The Back of the Freezer', title: 'Jupiter, the cold way', epi: 'Everything in the back of the freezer is safe to eat. Everything in the back of the freezer will also look at you while you do it.', by: 'Sign on the Yggdrasil Ice Cream factory door',
-    intro: [say('mak', 'Is that potato salad WALKING?'), say('kat', 'It expired in the BRONZE AGE.')],
+    intro: [say('mak', 'Is that potato salad WALKING?'), say('kat', 'It expired in the BRONZE AGE.'), say('kar', 'It’s had a long time to think, though. I bet it’s wise!')],
     outro: [say('kat', 'Something in here is WARM.'), say('kar', 'And round. And wagging.')], learn: 'Label your leftovers. Include the date. Include the century.',
   },
   {
     id: 'l4', kind: 'plat', world: 'musp', song: 'musp', segs: L4(), ch: 'jupiter', next: 'b3', name: 'Surtr’s Barbecue', title: 'Jupiter, the hot way', epi: 'I would not say I broke the wall. I would say I fixed the hallway.', by: 'Katla Wagner, moments after the wall went away',
-    intro: [say('surtr', 'WHO DARES ENTER THE KITCHEN OF FLAME? Also, do you want cheese on yours?'), say('kar', 'We’re looking for a dog! Big! Floppy!'), say('surtr', 'He licked EVERYTHING. Go get him. PLEASE.')],
+    intro: [say('surtr', 'WHO DARES ENTER THE KITCHEN OF FLAME? Also, do you want cheese on yours?'), say('mak', 'You’re not frozen!'), say('surtr', 'I’m a FIRE GIANT. The cold doesn’t want to talk to me.'), say('kar', 'We’re looking for a dog! Big! Floppy!'), say('surtr', 'He licked EVERYTHING. Go get him. PLEASE.')],
     outro: [say('kar', 'I can see something behind the smoke. It’s really big. It’s… wagging.')], learn: 'If you see something that needs fixing, fix it. You’ll be amazed what you can do next.',
   },
   {
     id: 'b3', kind: 'boss', dog: 'jupiter', world: 'final', song: 'boss', segs: arena(1), ch: 'jupiter', name: 'Jupiter', title: 'The biggest piece', epi: 'Met very big dog. Dog is robot’s friend now. Beep.', by: 'The private journal of Boltr, a robot',
-    intro: [say('jupiter', 'BORF.'), say('kar', 'Jupiter! Did you eat the sun?'), say('jupiter', '…', { sleepy: 1 }), say('mak', 'That’s his “I didn’t eat it” face.'), say('kat', 'That’s his “I ate it” face. They’re the SAME FACE.')],
+    intro: [say('jupiter', 'BORF.'), say('kar', 'He used to fit in my LAP.'), say('mak', 'He swallowed the biggest piece. He’s got his own GRAVITY.'), say('kar', 'Jupiter! Did you eat the sun?'), say('jupiter', '…', { sleepy: 1 }), say('mak', 'That’s his “I didn’t eat it” face.'), say('kat', 'That’s his “I ate it” face. They’re the SAME FACE.')],
     outro: [say('jupiter', 'Hhhrrrk— *PTOO*', { free: 1, do: 'shard' }), say('mak', 'One big piece of sun. Also a tennis ball, two sandals, and most of a couch.'), say('kat', 'That stone. It said ONE Wagner pays for everybody. Is that TRUE?'), say('kar', '…He looks sorry. He looks a LOT sorry.', { care: 'jupiter' })],
     learn: 'Rules are carved in stone so you know exactly where to fix them.',
   },

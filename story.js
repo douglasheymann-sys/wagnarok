@@ -81,7 +81,7 @@ const Story = {
   },
   home(k) { // back in town with a dog
     const d = Store.d, n = nRescued(); startMelt(k); UI.stats(); const nm = DOGS[k].name;
-    talk([say('rat', `${nm}’s home! And look at THAT. ${areaName[k]} is thawing!`), ...(n === 1 ? [say('kar', 'It’s WORKING! There’s GRASS!'), say('pop', 'Katla! Bring the hammer!', { e: 2 }), say(k, '*waits by the front door with a ball*', { free: 1 })] : n === 2 ? [say('mak', 'Two pieces. It’s getting lighter. I can see my own HANDS.')] : [say('bino', 'That’s all three.', { e: 1 }), say('bino', 'Girls… before you go to that stone, ' + (d.truth ? 'you remember what I told you.' : 'come ask me what happened LAST time.'), { e: 4 }), say('heim', 'I SAW THAT. ALL THREE. I SEE EVERYTHING. COME SEE ME ABOUT A RAINBOW. I’M THE ONE IN THE HAT. YOU CAN’T MISS ME. I COULDN’T.')])]);
+    talk([say('rat', `${nm}’s home! And look at THAT. ${areaName[k]} is thawing!`), ...(n === 1 ? [say('kar', 'It’s WORKING! There’s GRASS!'), say('pop', 'Katla! Bring the hammer!', { e: 2 }), say(k, '*waits by the front door with a ball*', { free: 1 })] : n === 2 ? [say('mak', 'Two pieces. It’s getting lighter. I can see my own HANDS.')] : [say('bino', 'That’s all three.', { e: 1 }), say('bino', 'Girls… before you go to that stone, ' + (d.truth ? 'you remember what I told you.' : 'come ask me what happened LAST time.'), { e: 4 }), say('heim', 'I SAW THAT. ALL THREE. I SEE EVERYTHING. COME SEE ME ABOUT A RAINBOW. I’M THE ONE IN THE HAT. YOU CAN’T MISS ME. I COULDN’T.'), say('rat', 'Finish up in town first if you want. The world’s ending, but it’s being polite about it.')])]);
   },
 
   // ---- Low-Key, around town
